@@ -11,6 +11,7 @@ addr_ar: دمشق، شارع الجلاء
 addr_en: Damascus, Jalaa St.
 phone: +963 000 000 000
 currency: $
+orders_api: https://script.google.com/macros/s/AKfycbxhohM8F-f9tucROcUMxrNigZ1HVZ4-h_00VEortsqcU9XfZz6664RykqqNr8a_d9Ck/exec
 footer_ar: الأسعار بالدولار الأمريكي وقد تتغير. أخبر الموظف عن أي حساسية غذائية قبل الطلب.
 footer_en: Prices in USD and subject to change. Tell staff about any food allergies before ordering.
 
