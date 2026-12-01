@@ -11,7 +11,7 @@ const svg=(id,s)=>`<svg viewBox="0 0 48 48" width="${s}" height="${s}" fill="non
 const UI={search:{ar:'ابحث عن طبق…',en:'Search a dish…'},empty:{ar:'ما لقينا طبق بهالاسم.',en:'No dishes match your search.'},
 ord:{add:{ar:'أضف للطلب',en:'Add to order'},bar:{ar:'طلبك',en:'Your order'},send:{ar:'إرسال الطلب',en:'Send order'},total:{ar:'المجموع',en:'Total'},table:{ar:'رقم الطاولة',en:'Table number'},note:{ar:'ملاحظة (اختياري)',en:'Note (optional)'},ok:{ar:'تم إرسال طلبك للكاشير. بالهنا والشفا!',en:'Your order was sent. Enjoy!'},fail:{ar:'ما انرسل الطلب، جرّب مرة تانية أو نادي الكرسون.',en:'Could not send. Try again or call the waiter.'},wait:{ar:'استنى لحظات قبل ما تبعت طلب جديد.',en:'Please wait a few seconds before another order.'},tbl:{ar:'طاولة',en:'Table'},empty:{ar:'الطلب فاضي',en:'Order is empty'},more:{ar:'متابعة الطلب',en:'Keep browsing'}},
 badge:{hot:{ar:'حار',en:'Spicy'},new:{ar:'جديد',en:'New'},veg:{ar:'نباتي',en:'Vegetarian'},top:{ar:'الأكثر طلباً',en:'Popular'}}};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 const ICV={list:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',grid:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>'};
 let view=localStorage.getItem('view')||(innerWidth>=700?'grid':'list');
@@ -78,7 +78,7 @@ let sending=false;
 async function sendOrder(){if(sending)return;const L=cartLines(),msg=$('#cmsg');if(!L.length)return;
   let tb=table;if(!tb){tb=parseInt($('#ctable').value,10);if(!(tb>=1&&tb<=500)){msg.textContent=UI.ord.table[lang];return}}
   sending=true;const btn=sheet.querySelector('.sh-send');btn.disabled=true;
-  try{const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'order',table:tb,note:$('#cnote').value,items:L.map(l=>({n:l.i.n.ar||l.i.n.en,q:l.q,p:l.i.p>0?l.i.p:0}))})});
+  try{const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'order',table:tb,note:$('#cnote').value,items:L.map(l=>({n:l.i.n.ar||l.i.n.en,q:l.q,p:0}))})});
     const j=await r.json();if(!j.ok)throw new Error(j.error);
     cart={};saveCart();cartBar();
     sheet.querySelector('.sh-body').innerHTML=`<h3>✓</h3><p>${UI.ord.ok[lang]}</p><div class="ctbl">#${esc(j.id)}</div><button class="sh-close" type="button">${lang==='ar'?'إغلاق':'Close'}</button>`;
