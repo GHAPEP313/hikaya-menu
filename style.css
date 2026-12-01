@@ -57,3 +57,18 @@ footer p{max-width:560px;margin:16px auto 0;padding:0 16px}footer .small{margin-
 .v-grid .top{flex-direction:column;gap:2px;align-items:flex-start}
 .v-grid .nm{font-size:.98rem}
 .v-grid .ds{font-size:.8rem}
+.item{cursor:pointer;-webkit-tap-highlight-color:transparent}.item:active{transform:scale(.99)}
+body.lock{overflow:hidden}
+#sheet[hidden]{display:none}
+#sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sh-bg{position:absolute;inset:0;background:#2a120a88}
+.sh-card{position:relative;background:var(--card,#fff);width:100%;max-width:520px;border-radius:24px 24px 0 0;overflow:hidden;animation:shup .22s ease-out;max-height:88vh;overflow-y:auto}
+@media(min-width:700px){#sheet{align-items:center}.sh-card{border-radius:24px}}
+@keyframes shup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sh-ph{height:170px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fde3d0,#f8c3a2)}
+.sh-body{padding:18px 20px 22px}
+.sh-body h3{margin:0 0 6px;font-size:1.6rem;line-height:1.25}
+.sh-pr{color:#b5391f;font-weight:800;font-size:1.3rem;margin-bottom:8px}
+.sh-body p{margin:0 0 12px;line-height:1.7;color:#5b4a42;font-size:1.05rem}
+.sh-x{position:absolute;top:10px;inset-inline-end:12px;width:38px;height:38px;border-radius:50%;border:0;background:#fffc;font-size:1.7rem;line-height:1;cursor:pointer;color:#6b2a18}
+.sh-close{margin-top:16px;width:100%;padding:13px;border:0;border-radius:14px;background:#c8321e;color:#fff;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
