@@ -1,0 +1,59 @@
+# ===== إعدادات المطعم / Restaurant settings =====
+# عدّل القيم بعد النقطتين فقط. للشعار: ارفع صورة باسم logo.png وتظهر تلقائياً.
+# Edit only the value after the colon. For a logo, upload an image named logo.png.
+name_ar: حكاية غريل
+name_en: Hikaya Grill
+tag_ar: مشاوي ودجاج مقرمش بنكهة البيت
+tag_en: Charcoal grill & crispy chicken, home-style
+hours_ar: يومياً 12 ظهراً – 12 ليلاً
+hours_en: Daily 12 PM – 12 AM
+addr_ar: دمشق، شارع الجلاء
+addr_en: Damascus, Jalaa St.
+phone: +963 000 000 000
+currency: $
+footer_ar: الأسعار بالدولار الأمريكي وقد تتغير. أخبر الموظف عن أي حساسية غذائية قبل الطلب.
+footer_en: Prices in USD and subject to change. Tell staff about any food allergies before ordering.
+
+# ===== القائمة / Menu =====
+# سطر القسم:  == اسم عربي | English name | وصف عربي | English subtitle | icon
+# سطر الطبق:  اسم عربي | English name | وصف عربي | English description | السعر | وسوم
+# الوسوم (اختياري): hot حار, new جديد, veg نباتي, top الأكثر طلباً. افصل بفاصلة.
+# icon: starters, grill, chicken, burgers, desserts, drinks
+# السعر 0 أو فارغ = لا يظهر سعر. للحذف احذف السطر.
+
+== المقبلات | Starters | للبداية على الطاولة | To share at the table | starters
+حمص بالطحينة | Classic Hummus | حمص ناعم بزيت الزيتون والبابريكا | Smooth chickpeas, olive oil, paprika | 3.5 | veg
+متبل | Mutabbal | باذنجان مشوي بالطحينة والثوم | Smoky eggplant with tahini & garlic | 3.8 | veg
+فتوش | Fattoush | خضار طازجة وخبز مقرمش وسماق | Fresh greens, crispy bread, sumac | 4.5 | veg
+كبة مقلية | Fried Kibbeh | ٤ حبات محشية بلحم وصنوبر | 4 pieces stuffed with beef & pine nuts | 6.0 | top
+بطاطا بالثوم | Garlic Fries | بطاطا مقرمشة مع صلصة الثوم | Crispy fries with garlic sauce | 3.2 | 
+
+== المشاوي | From the Grill | على الفحم، مع أرز أو بطاطا وسلطة | Charcoal-grilled, with rice or fries & salad | grill
+شيش طاووق | Shish Tawook | صدر دجاج متبّل بالثوم والليمون | Chicken breast marinated in garlic & lemon | 9.5 | top
+كباب حلبي | Aleppo Kebab | لحم غنم مفروم مع فلفل حلبي | Minced lamb with Aleppo pepper | 11.0 | hot
+مشاوي مشكلة | Mixed Grill | شيش طاووق، كباب، ريش للمشاركة | Tawook, kebab & lamb chops to share | 18.5 | 
+ريش غنم | Lamb Chops | ٦ قطع مع صلصة الرمان | 6 pieces, pomegranate glaze | 17.0 | 
+
+== الدجاج المقرمش | Crispy Chicken | مقلي طازج حسب الطلب | Fried fresh to order | chicken
+بروستد ٤ قطع | Broasted – 4 pcs | مع بطاطا وكولسلو وثومية | Fries, coleslaw & garlic dip | 8.5 | top
+بروستد ٨ قطع | Broasted – 8 pcs | وجبة عائلية مع ٢ بطاطا | Family box with 2 fries | 15.5 | 
+ستربس حار | Hot Strips | شرائح دجاج حارة مع صلصة رانش | Spicy strips, ranch dip | 7.0 | hot
+وينغز | Wings | ١٠ أجنحة: حار، باربكيو أو عسل | 10 wings: hot, BBQ or honey | 8.0 | new
+
+== البرغر والساندويش | Burgers & Sandwiches | مع بطاطا مقلية | Served with fries | burgers
+كلاسيك برغر | Classic Burger | لحم بقري ١٨٠غ، جبنة شيدر، خس، بندورة | 180g beef, cheddar, lettuce, tomato | 7.5 | 
+كرسبي تشيكن | Crispy Chicken Burger | صدر مقرمش، مايونيز، مخلل | Crispy breast, mayo, pickles | 7.0 | top
+شاورما دجاج | Chicken Shawarma | خبز صاج، ثومية، مخلل | Saj bread, garlic, pickles | 4.5 | 
+فلافل | Falafel Wrap | فلافل، طحينة، خضار | Falafel, tahini, veggies | 3.5 | veg
+
+== الحلويات | Desserts | ختام حلو | A sweet ending | desserts
+كنافة بالجبنة | Kunafa | ساخنة مع القطر والفستق | Warm, syrup & pistachio | 5.0 | top
+بقلاوة | Baklava | ٣ قطع | 3 pieces | 4.0 | 
+سان سيباستيان | Basque Cheesecake | مع صلصة الكراميل | Caramel sauce | 5.5 | new
+
+== المشروبات | Drinks | بارد وساخن | Hot & cold | drinks
+ليموناضة بالنعناع | Mint Lemonade | طازجة | Fresh squeezed | 2.8 | 
+عيران | Ayran | لبن بارد | Chilled yogurt drink | 1.8 | 
+قهوة عربية | Arabic Coffee | مع هيل | With cardamom | 2.0 | 
+شاي | Tea | كاسة | Glass | 1.2 | 
+مشروب غازي | Soft Drink | بيبسي / سفن أب / ميرندا | Pepsi / 7Up / Mirinda | 1.5 | 
