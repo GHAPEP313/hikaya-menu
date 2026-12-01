@@ -37,28 +37,31 @@ ul{margin:10px 0;padding:0;list-style:none}li{display:flex;gap:8px;padding:4px 0
 </div>
 <script>
 (function(){
-const $=s=>document.querySelector(s);let api='',pin=localStorage.getItem('pin')||'',tab=1,orders=[],seen=null,ac=null,timer;
+const $=s=>document.querySelector(s);let api='',tok=localStorage.getItem('tok')||'',tab=1,orders=[],seen=null,ac=null,timer;
 const ST={new:'جديد',prep:'قيد التحضير',served:'تم التقديم'};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach((t,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=i==1?1100:880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.22);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.24)})}catch(e){}}
 const ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?'الآن':'قبل '+m+' د'};
 function draw(){const cur=window.CUR||'';const L=orders.filter(o=>tab===1?o.status!=='served':o.status==='served').sort((a,b)=>tab===1?a.ts-b.ts:b.ts-a.ts);
   $('#cnt').textContent=orders.filter(o=>o.status==='new').length?'('+orders.filter(o=>o.status==='new').length+' جديد)':'';
-  $('#list').innerHTML=L.length?L.map(o=>`<div class="o ${o.status}"><div class="oh"><span class="tb">طاولة ${esc(o.table)}</span><span class="st">${ST[o.status]||o.status}</span><span class="tm">${ago(o.ts)} · #${esc(o.id)}</span></div><ul>${o.items.map(i=>`<li><b>${i.q}×</b><span>${esc(i.n)}</span></li>`).join('')}</ul>${o.note?`<div class="nt">${esc(o.note)}</div>`:''}${o.total>0?`<div class="tot">المجموع: ${esc(cur)}${Number(o.total).toFixed(2)}</div>`:''}<div class="ac">${o.status==='new'?`<button data-id="${o.id}" data-s="prep">بدء التحضير</button>`:''}${o.status!=='served'?`<button class="b2" data-id="${o.id}" data-s="served">تم التقديم</button>`:''}</div></div>`).join(''):'<div class="empty">ما في طلبات</div>'}
-async function load(){try{const r=await fetch(api+(api.includes('?')?'&':'?')+'action=list&pin='+encodeURIComponent(pin)+'&_='+Date.now());const j=await r.json();
-  if(!j.ok){if(j.error==='pin'){localStorage.removeItem('pin');showLogin('PIN غلط')}return}
+  $('#list').innerHTML=L.length?L.map(o=>`<div class="o ${o.status}"><div class="oh"><span class="tb">طاولة ${esc(o.table)}</span><span class="st">${ST[o.status]||o.status}</span><span class="tm">${ago(o.ts)} · #${esc(o.id)}</span></div><ul>${o.items.map(i=>`<li><b>${esc(i.q)}×</b><span>${esc(i.n)}</span></li>`).join('')}</ul>${o.note?`<div class="nt">${esc(o.note)}</div>`:''}${o.total>0?`<div class="tot">المجموع: ${esc(cur)}${Number(o.total).toFixed(2)}</div>`:''}<div class="ac">${o.status==='new'?`<button data-id="${o.id}" data-s="prep">بدء التحضير</button>`:''}${o.status!=='served'?`<button class="b2" data-id="${o.id}" data-s="served">تم التقديم</button>`:''}</div></div>`).join(''):'<div class="empty">ما في طلبات</div>'}
+const post=b=>fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json());
+async function load(){try{const j=await post({action:'list',token:tok});
+  if(!j.ok){if(j.error==='auth'){localStorage.removeItem('tok');tok='';showLogin('سجّل الدخول من جديد')}return}
   const ids=new Set(j.orders.map(o=>o.id));if(seen&&j.orders.some(o=>o.status==='new'&&!seen.has(o.id)))beep();seen=ids;orders=j.orders;draw()}catch(e){}}
 function showLogin(m){clearInterval(timer);$('#app').hidden=true;$('#login').hidden=false;$('#err').textContent=m||''}
 function start(){$('#login').hidden=true;$('#app').hidden=false;load();clearInterval(timer);timer=setInterval(load,5000)}
-$('#go').onclick=async()=>{pin=$('#pin').value.trim();localStorage.setItem('pin',pin);seen=null;start()};
+$('#go').onclick=async()=>{const b=$('#go');b.disabled=true;try{const j=await post({action:'login',pin:$('#pin').value.trim()});
+  if(j.ok){tok=j.token;localStorage.setItem('tok',tok);$('#pin').value='';seen=null;start()}
+  else $('#err').textContent=j.error==='locked'?'محاولات كتير غلط. جرّب بعد 5 دقايق':'PIN غلط'}catch(e){$('#err').textContent='تعذّر الاتصال'}b.disabled=false};
 $('#snd').onclick=()=>{beep();$('#snd').textContent='🔔 الصوت شغال'};
 $('#t1').onclick=()=>{tab=1;$('#t1').className='on';$('#t2').className='';draw()};$('#t2').onclick=()=>{tab=2;$('#t2').className='on';$('#t1').className='';draw()};
 $('#list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;b.disabled=true;
-  try{await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'status',id:b.dataset.id,status:b.dataset.s,pin})})}catch(e){}
+  try{await post({action:'status',id:b.dataset.id,status:b.dataset.s,token:tok})}catch(e){}
   load()};
 fetch('menu.txt?v='+Date.now()).then(r=>r.text()).then(t=>{const m=t.match(/^orders_api:\s*(\S+)/m);const c=t.match(/^currency:\s*(.*)$/m);window.CUR=c?c[1].trim():'';api=m?m[1]:'';
   if(!api){document.body.innerHTML='<p class="empty">نظام الطلبات غير مفعّل</p>';return}
-  pin?start():showLogin()});
+  tok?start():showLogin()});
 })();
 </script>
 </body>
