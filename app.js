@@ -30,19 +30,28 @@ function render(){
   document.title=c('name');$('#name').textContent=c('name');$('#tag').textContent=c('tag');
   $('#hours').textContent=c('hours');$('#addr').textContent=c('addr');$('#phone').textContent=cfg.phone||'';
   $('#tel').href='tel:'+(cfg.phone||'').replace(/\s/g,'');$('#foot').textContent=c('footer');
-  $('#q').placeholder=UI.search[lang];$('#lang').textContent=lang==='ar'?'EN':'ع';
+  $('#q').placeholder=UI.search[lang];$('#arlink').textContent=lang==='ar'?'شوف المنيو على الطاولة (AR)':'View the menu on your table (AR)';$('#lang').textContent=lang==='ar'?'EN':'ع';
   const cur=cfg.currency||'$',q=$('#q').value.trim().toLowerCase();let html='',nav='',n=0;
-  cats.forEach(k=>{
+  cats.forEach((k,ci)=>{
     const items=k.items.filter(i=>!q||(i.n[lang]+' '+i.d[lang]).toLowerCase().includes(q));if(!items.length)return;n+=items.length;
     nav+=`<a href="#${k.id}" data-id="${k.id}">${esc(k.n[lang])}</a>`;
     html+=`<section id="${k.id}"><h2><i>${svg(k.ic,30)}</i>${esc(k.n[lang])}</h2><p class="sub">${esc(k.s[lang])}</p><div class="grid">`+items.map(i=>
-     `<article class="item"><div class="ph">${svg(k.ic,44)}</div><div class="body"><div class="top"><span class="nm">${esc(i.n[lang])}</span>${i.p>0?`<span class="pr">${esc(cur)}${i.p.toFixed(2)}</span>`:''}</div><p class="ds">${esc(i.d[lang])}</p>${i.b.length?`<div class="badges">${i.b.filter(b=>UI.badge[b]).map(b=>`<span class="b ${b}">${UI.badge[b][lang]}</span>`).join('')}</div>`:''}</div></article>`).join('')+'</div></section>';
+     `<article class="item" tabindex="0" role="button" data-k="${ci}" data-n="${k.items.indexOf(i)}"><div class="ph">${svg(k.ic,44)}</div><div class="body"><div class="top"><span class="nm">${esc(i.n[lang])}</span>${i.p>0?`<span class="pr">${esc(cur)}${i.p.toFixed(2)}</span>`:''}</div><p class="ds">${esc(i.d[lang])}</p>${i.b.length?`<div class="badges">${i.b.filter(b=>UI.badge[b]).map(b=>`<span class="b ${b}">${UI.badge[b][lang]}</span>`).join('')}</div>`:''}</div></article>`).join('')+'</div></section>';
   });
   $('#menu').innerHTML=html;$('#menu').className='v-'+view;$('#view').innerHTML=ICV[view==='list'?'grid':'list'];$('#view').title=$('#view').ariaLabel=view==='list'?(lang==='ar'?'عرض بجانب بعض':'Side by side'):(lang==='ar'?'عرض تحت بعض':'Stacked');$('#cats').innerHTML=nav;$('#empty').hidden=n>0;$('#empty').textContent=UI.empty[lang];spy();
 }
 let io;function spy(){const links=[...document.querySelectorAll('#cats a')];io&&io.disconnect();
   io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.dataset.id===e.target.id));const a=document.querySelector('#cats a.on');a&&a.scrollIntoView({inline:'center',block:'nearest'})}}),{rootMargin:'-80px 0px -70% 0px'});
   document.querySelectorAll('main section').forEach(s=>io.observe(s));}
+const sheet=document.createElement('div');sheet.id='sheet';sheet.hidden=true;document.body.appendChild(sheet);
+function openItem(el){const k=cats[+el.dataset.k],i=k.items[+el.dataset.n];if(!i)return;const cur=cfg.currency||'$';
+  sheet.innerHTML=`<div class="sh-bg"></div><div class="sh-card" role="dialog" aria-modal="true"><button class="sh-x" type="button" aria-label="${lang==='ar'?'إغلاق':'Close'}">×</button><div class="sh-ph">${svg(k.ic,84)}</div><div class="sh-body"><h3>${esc(i.n[lang])}</h3>${i.p>0?`<div class="sh-pr">${esc(cur)}${i.p.toFixed(2)}</div>`:''}<p>${esc(i.d[lang])}</p>${i.b.filter(b=>UI.badge[b]).length?`<div class="badges">${i.b.filter(b=>UI.badge[b]).map(b=>`<span class="b ${b}">${UI.badge[b][lang]}</span>`).join('')}</div>`:''}<button class="sh-close" type="button">${lang==='ar'?'إغلاق':'Close'}</button></div></div>`;
+  sheet.hidden=false;document.body.classList.add('lock');sheet.querySelector('.sh-close').focus();}
+function closeItem(){sheet.hidden=true;document.body.classList.remove('lock')}
+sheet.addEventListener('click',e=>{if(e.target.closest('.sh-x,.sh-close')||e.target.classList.contains('sh-bg'))closeItem()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeItem()});
+$('#menu').addEventListener('click',e=>{const a=e.target.closest('.item');a&&openItem(a)});
+$('#menu').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const a=e.target.closest('.item');if(a){e.preventDefault();openItem(a)}}});
 fetch('menu.txt?v='+Date.now()).then(r=>r.text()).then(t=>{parse(t);
   $('#lang').onclick=()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('lang',lang);render()};$('#view').onclick=()=>{view=view==='list'?'grid':'list';localStorage.setItem('view',view);render()};$('#q').oninput=render;render();
 }).catch(()=>{$('#empty').hidden=false;$('#empty').textContent='Menu failed to load.'});
