@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AR Menu</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+body{display:flex;flex-direction:column;min-height:100vh}
+.ar-wrap{flex:1;max-width:760px;width:100%;margin:0 auto;padding:16px;text-align:center}
+model-viewer{width:100%;height:56vh;min-height:320px;background:linear-gradient(180deg,#fff,#f3e8d6);border-radius:22px;border:1px solid var(--line);--poster-color:transparent}
+.arbtn{display:inline-block;margin-top:16px;background:var(--red);color:#fff;border:0;border-radius:999px;padding:16px 30px;font:800 1.1rem inherit;font-family:inherit;cursor:pointer;box-shadow:0 10px 24px -10px #c8321e}
+.back{display:block;margin:18px auto 0;color:var(--red);font-weight:700;text-decoration:none}
+.hint{color:var(--mut);font-size:.92rem;margin-top:10px}
+#noar{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="checker"></div>
+<div class="ar-wrap">
+  <h1 id="t" style="font-size:1.6rem">المنيو على الطاولة (AR)</h1>
+  <p class="hint" id="h">اضغط الزر ووجّه الكاميرا نحو سطح الطاولة، ثم حرّك الموبايل ببطء حتى يظهر المنيو.</p>
+  <model-viewer id="mv" src="menu-board.gltf" alt="Menu board" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="fixed" camera-controls touch-action="pan-y" shadow-intensity="1" tone-mapping="commerce" camera-orbit="0deg 80deg auto" interaction-prompt="none">
+    <button slot="ar-button" class="arbtn" id="arb">شوف المنيو على الطاولة</button>
+  </model-viewer>
+  <div id="noar">جهازك أو متصفحك ما بيدعم الواقع المعزز. افتح هالصفحة من كروم على أندرويد أو سفاري على آيفون، أو ارجع للمنيو العادي.</div>
+  <a class="back" href="./">← المنيو العادي</a>
+</div>
+<script>
+const mv=document.getElementById('mv');
+mv.addEventListener('load',()=>{ if(!mv.canActivateAR) document.getElementById('noar').style.display='block'; });
+if(localStorage.getItem('lang')==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr';
+ t.textContent='Menu on your table (AR)';h.textContent='Tap the button, point the camera at the table surface and move slowly until the menu appears.';arb.textContent='View menu on my table';
+ noar.textContent='Your device or browser does not support AR. Use Chrome on Android or Safari on iPhone, or go back to the normal menu.';document.querySelector('.back').textContent='← Normal menu';}
+
+async function buildBoard(){
+  const txt=await (await fetch('menu.txt?v='+Date.now())).text();const cfg={},cats=[];
+  txt.split(/\r?\n/).forEach(r=>{const l=r.trim();if(!l||l[0]==='#')return;
+    if(l.startsWith('==')){const p=l.slice(2).split('|').map(x=>x.trim());cats.push({ar:p[0],en:p[1]||'',items:[]});return}
+    if(l.includes('|')&&cats.length){const p=l.split('|').map(x=>x.trim());cats[cats.length-1].items.push({ar:p[0],en:p[1]||'',p:parseFloat(p[4])});return}
+    const m=l.match(/^(\w+):\s*(.*)$/);if(m)cfg[m[1]]=m[2];});
+  try{await document.fonts.load('700 40px Tajawal');await document.fonts.load('400 30px Tajawal')}catch(e){}
+  const W=2048,H=1536,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const F='Tajawal,"Noto Kufi Arabic",sans-serif',cur=cfg.currency||'$';
+  x.fillStyle='#fbf5ea';x.fillRect(0,0,W,H);
+  const ck=(y)=>{for(let i=0;i<W/44;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?'#fff':'#c8321e';x.fillRect(i*44,y+j*22,44,22)}};
+  ck(0);ck(H-44);
+  x.textAlign='center';x.direction='rtl';x.fillStyle='#c8321e';x.font='800 92px '+F;x.fillText(cfg.name_ar||'',W/2,150);
+  x.direction='ltr';x.fillStyle='#7a665b';x.font='400 36px '+F;x.fillText(cfg.name_en||'',W/2,200);
+  const cols=3,colW=(W-120-2*40)/cols,n=cats.length,rows=Math.ceil(n/cols);
+  const maxItems=Math.max(...cats.map(k=>k.items.length));const rowH=(H-300)/rows;
+  const lh=Math.min(58,(rowH-110)/Math.max(maxItems,1));const fs=Math.min(38,lh*0.66);
+  cats.forEach((k,i)=>{const col=i%cols,row=Math.floor(i/cols);const xr=W-60-col*(colW+40),xl=xr-colW,y0=250+row*rowH;
+    x.textAlign='right';x.direction='rtl';x.fillStyle='#c8321e';x.font='800 '+(fs*1.3)+'px '+F;x.fillText(k.ar,xr,y0+40);
+    x.textAlign='left';x.direction='ltr';x.fillStyle='#7a665b';x.font='400 '+(fs*0.65)+'px '+F;x.fillText(k.en,xl,y0+40);
+    x.fillStyle='#c8321e';x.fillRect(xl,y0+56,colW,4);
+    k.items.forEach((it,j)=>{const y=y0+60+lh*(j+1)-lh*0.28;
+      x.textAlign='right';x.direction='rtl';x.fillStyle='#2a1d17';x.font='500 '+fs+'px '+F;x.fillText(it.ar,xr,y);
+      const w=x.measureText(it.ar).width;x.textAlign='right';x.direction='ltr';x.fillStyle='#7a665b';x.font='400 '+(fs*0.62)+'px '+F;
+      if(it.en&&it.en!==it.ar)x.fillText(it.en,xr-w-14,y);
+      if(it.p>0){x.textAlign='left';x.fillStyle='#c8321e';x.font='800 '+fs+'px '+F;x.fillText(cur+it.p.toFixed(2),xl,y)}
+      x.fillStyle='#e6d8c3';x.fillRect(xl,y+lh*0.28-2,colW,2)});
+  });
+  return c.toDataURL('image/jpeg',0.9);
+}
+mv.addEventListener('load',async()=>{try{
+  const url=await buildBoard();const tex=await mv.createTexture(url);
+  const m=mv.model.materials[0];m.emissiveTexture.setTexture(tex);window.__boardOK=true;
+}catch(e){console.log('board fallback',e);window.__boardOK=false}});
+</script>
+</body>
+</html>
