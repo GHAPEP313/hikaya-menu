@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu</title>
+<meta name="theme-color" content="#c8321e">
+<link rel="icon" href="logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="checker"></div>
+  <div class="hero-in">
+    <img class="logo" id="logo" src="logo.png" alt="" width="84" height="84" onerror="this.onerror=null;this.src='logo.svg'">
+    <h1 id="name"></h1>
+    <p class="tag" id="tag"></p>
+    <div class="meta"><span><b id="hours"></b></span><a id="tel"><b dir="ltr" id="phone"></b></a><span><b id="addr"></b></span></div>
+    <div class="tools">
+      <button id="lang" type="button" aria-label="Language">EN</button>
+      <label class="search"><input id="q" type="search" autocomplete="off"></label>
+    </div>
+  </div>
+</header>
+<nav id="cats"></nav>
+<main id="menu"></main>
+<div id="empty" hidden></div>
+<footer><div class="checker"></div><p id="foot"></p></footer>
+<script src="app.js"></script>
+</body>
+</html>
