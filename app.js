@@ -12,6 +12,8 @@ const UI={search:{ar:'ابحث عن طبق…',en:'Search a dish…'},empty:{ar:
 badge:{hot:{ar:'حار',en:'Spicy'},new:{ar:'جديد',en:'New'},veg:{ar:'نباتي',en:'Vegetarian'},top:{ar:'الأكثر طلباً',en:'Popular'}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=s=>document.querySelector(s);
+const ICV={list:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',grid:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>'};
+let view=localStorage.getItem('view')||(innerWidth>=700?'grid':'list');
 let lang=localStorage.getItem('lang')||'ar',cfg={},cats=[];
 function parse(txt){
   txt.split(/\r?\n/).forEach(raw=>{
@@ -36,12 +38,12 @@ function render(){
     html+=`<section id="${k.id}"><h2><i>${svg(k.ic,30)}</i>${esc(k.n[lang])}</h2><p class="sub">${esc(k.s[lang])}</p><div class="grid">`+items.map(i=>
      `<article class="item"><div class="ph">${svg(k.ic,44)}</div><div class="body"><div class="top"><span class="nm">${esc(i.n[lang])}</span>${i.p>0?`<span class="pr">${esc(cur)}${i.p.toFixed(2)}</span>`:''}</div><p class="ds">${esc(i.d[lang])}</p>${i.b.length?`<div class="badges">${i.b.filter(b=>UI.badge[b]).map(b=>`<span class="b ${b}">${UI.badge[b][lang]}</span>`).join('')}</div>`:''}</div></article>`).join('')+'</div></section>';
   });
-  $('#menu').innerHTML=html;$('#cats').innerHTML=nav;$('#empty').hidden=n>0;$('#empty').textContent=UI.empty[lang];spy();
+  $('#menu').innerHTML=html;$('#menu').className='v-'+view;$('#view').innerHTML=ICV[view==='list'?'grid':'list'];$('#view').title=$('#view').ariaLabel=view==='list'?(lang==='ar'?'عرض بجانب بعض':'Side by side'):(lang==='ar'?'عرض تحت بعض':'Stacked');$('#cats').innerHTML=nav;$('#empty').hidden=n>0;$('#empty').textContent=UI.empty[lang];spy();
 }
 let io;function spy(){const links=[...document.querySelectorAll('#cats a')];io&&io.disconnect();
   io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.dataset.id===e.target.id));const a=document.querySelector('#cats a.on');a&&a.scrollIntoView({inline:'center',block:'nearest'})}}),{rootMargin:'-80px 0px -70% 0px'});
   document.querySelectorAll('main section').forEach(s=>io.observe(s));}
 fetch('menu.txt?v='+Date.now()).then(r=>r.text()).then(t=>{parse(t);
-  $('#lang').onclick=()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('lang',lang);render()};$('#q').oninput=render;render();
+  $('#lang').onclick=()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('lang',lang);render()};$('#view').onclick=()=>{view=view==='list'?'grid':'list';localStorage.setItem('view',view);render()};$('#q').oninput=render;render();
 }).catch(()=>{$('#empty').hidden=false;$('#empty').textContent='Menu failed to load.'});
 })();
