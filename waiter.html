@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>الطلبات</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tajawal,system-ui,sans-serif;background:#fdf5ec;color:#2b1a14}
+header{position:sticky;top:0;z-index:5;background:#c8321e;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+header h1{margin:0;font-size:1.2rem;flex:1}
+header button{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:#fff;color:#c8321e;cursor:pointer}
+.tabs{display:flex;gap:8px;padding:10px 14px}.tabs button{flex:1;padding:10px;border-radius:12px;border:1.5px solid #c8321e;background:#fff;color:#c8321e;font:inherit;font-weight:700}
+.tabs button.on{background:#c8321e;color:#fff}
+main{padding:0 14px 40px;display:grid;gap:12px;max-width:760px;margin:0 auto}
+.o{background:#fff;border-radius:16px;padding:14px;border:2px solid #eadccf;box-shadow:0 6px 16px -12px #5a2a1a88}
+.o.new{border-color:#c8321e}.o.prep{border-color:#e0a100}.o.served{opacity:.65}
+.oh{display:flex;align-items:center;gap:10px}.tb{font-size:1.5rem;font-weight:800}.tm{color:#7a665c;font-size:.9rem;margin-inline-start:auto}
+.st{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#fbe0da;color:#b5391f}.prep .st{background:#fff0c2;color:#8a6200}.served .st{background:#dff3e3;color:#1f7a3a}
+ul{margin:10px 0;padding:0;list-style:none}li{display:flex;gap:8px;padding:4px 0;font-size:1.1rem}li b{min-width:34px;color:#c8321e}
+.nt{background:#fff6dd;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:.95rem}
+.ac{display:flex;gap:8px;margin-top:8px}.ac button{flex:1;padding:12px;border:0;border-radius:12px;font:inherit;font-weight:700;font-size:1rem;background:#2b1a14;color:#fff}
+.ac .b2{background:#1f7a3a}.tot{font-weight:700}
+#login{max-width:340px;margin:60px auto;padding:20px;text-align:center}
+#login input{width:100%;padding:14px;font-size:1.3rem;text-align:center;border:1px solid #d9c3b6;border-radius:12px;margin:12px 0}
+#login button{width:100%;padding:14px;border:0;border-radius:12px;background:#c8321e;color:#fff;font:inherit;font-weight:700;font-size:1.1rem}
+#err{color:#b5391f;min-height:1.3em}.empty{text-align:center;color:#7a665c;padding:40px 0}
+</style>
+</head>
+<body>
+<div id="login" hidden><h2>شاشة الطلبات</h2><input id="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off"><div id="err"></div><button id="go">دخول</button></div>
+<div id="app" hidden>
+<header><h1>الطلبات <span id="cnt"></span></h1><button id="snd">🔔 تفعيل الصوت</button></header>
+<div class="tabs"><button id="t1" class="on">الحالية</button><button id="t2">المقدّمة</button></div>
+<main id="list"></main>
+</div>
+<script>
+(function(){
+const $=s=>document.querySelector(s);let api='',pin=localStorage.getItem('pin')||'',tab=1,orders=[],seen=null,ac=null,timer;
+const ST={new:'جديد',prep:'قيد التحضير',served:'تم التقديم'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach((t,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=i==1?1100:880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.22);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.24)})}catch(e){}}
+const ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/60000));return m<1?'الآن':'قبل '+m+' د'};
+function draw(){const cur=window.CUR||'';const L=orders.filter(o=>tab===1?o.status!=='served':o.status==='served').sort((a,b)=>tab===1?a.ts-b.ts:b.ts-a.ts);
+  $('#cnt').textContent=orders.filter(o=>o.status==='new').length?'('+orders.filter(o=>o.status==='new').length+' جديد)':'';
+  $('#list').innerHTML=L.length?L.map(o=>`<div class="o ${o.status}"><div class="oh"><span class="tb">طاولة ${esc(o.table)}</span><span class="st">${ST[o.status]||o.status}</span><span class="tm">${ago(o.ts)} · #${esc(o.id)}</span></div><ul>${o.items.map(i=>`<li><b>${i.q}×</b><span>${esc(i.n)}</span></li>`).join('')}</ul>${o.note?`<div class="nt">${esc(o.note)}</div>`:''}${o.total>0?`<div class="tot">المجموع: ${esc(cur)}${Number(o.total).toFixed(2)}</div>`:''}<div class="ac">${o.status==='new'?`<button data-id="${o.id}" data-s="prep">بدء التحضير</button>`:''}${o.status!=='served'?`<button class="b2" data-id="${o.id}" data-s="served">تم التقديم</button>`:''}</div></div>`).join(''):'<div class="empty">ما في طلبات</div>'}
+async function load(){try{const r=await fetch(api+(api.includes('?')?'&':'?')+'action=list&pin='+encodeURIComponent(pin)+'&_='+Date.now());const j=await r.json();
+  if(!j.ok){if(j.error==='pin'){localStorage.removeItem('pin');showLogin('PIN غلط')}return}
+  const ids=new Set(j.orders.map(o=>o.id));if(seen&&j.orders.some(o=>o.status==='new'&&!seen.has(o.id)))beep();seen=ids;orders=j.orders;draw()}catch(e){}}
+function showLogin(m){clearInterval(timer);$('#app').hidden=true;$('#login').hidden=false;$('#err').textContent=m||''}
+function start(){$('#login').hidden=true;$('#app').hidden=false;load();clearInterval(timer);timer=setInterval(load,5000)}
+$('#go').onclick=async()=>{pin=$('#pin').value.trim();localStorage.setItem('pin',pin);seen=null;start()};
+$('#snd').onclick=()=>{beep();$('#snd').textContent='🔔 الصوت شغال'};
+$('#t1').onclick=()=>{tab=1;$('#t1').className='on';$('#t2').className='';draw()};$('#t2').onclick=()=>{tab=2;$('#t2').className='on';$('#t1').className='';draw()};
+$('#list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;b.disabled=true;
+  try{await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'status',id:b.dataset.id,status:b.dataset.s,pin})})}catch(e){}
+  load()};
+fetch('menu.txt?v='+Date.now()).then(r=>r.text()).then(t=>{const m=t.match(/^orders_api:\s*(\S+)/m);const c=t.match(/^currency:\s*(.*)$/m);window.CUR=c?c[1].trim():'';api=m?m[1]:'';
+  if(!api){document.body.innerHTML='<p class="empty">نظام الطلبات غير مفعّل</p>';return}
+  pin?start():showLogin()});
+})();
+</script>
+</body>
+</html>
